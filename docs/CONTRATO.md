@@ -66,6 +66,21 @@ Chamadas pelo tema com `call("nexo-ponte", "<função>", ...)` (ou equivalente d
 - O tema consulta `progresso()` a cada 1 s só com a janela aberta.
 - Fase 3 (só tag): o tema usa apenas `mapa()` e `estado()`.
 
+## 2b. Versões instaladas (acréscimo compatível ao contrato 1)
+O `disponivel()` / `nexo-cli contrato` passa a trazer `"recursos": ["atualizar", "versoes"]`. Sem `versoes` na lista, o tema esconde as opções abaixo.
+
+Nexo:
+- `nexo-cli versoes-instaladas <id> --json` →
+  `{"id","atual":"v4.2.0","versoes":[{"tag","em_uso":bool,"bytes","instalado_em","apagavel":bool,"motivo":null|"em_uso"|"tem_arquivos_seus"}]}`
+  (`tem_arquivos_seus` = a versão antiga tem saves/arquivos que a atual não tem; pode apagar, mas o tema avisa antes.)
+- `nexo-cli usar-versao <id> <tag> --json` → `{"ok":true,"de","para"}` ou `{"ok":false,"motivo","msg"}`. Instantâneo: só troca qual versão o atalho abre; nada é apagado. Fica fixado nessa versão (sem selo de update) até o usuário pedir Atualizar.
+- `nexo-cli apagar-versoes <id> <tag>... --json` → `{"ok","apagadas":[tags],"bytes","recusadas":[{"tag","motivo"}]}`. Nunca apaga a versão em uso.
+- As três usam a trava única (`motivo:"ocupado"`, exit 3) e recusam com o jogo aberto.
+
+Ponte (`callable`): `versoes(id)`, `usar_versao(id, tag)`, `apagar_versoes(id, tags[])` — repassam o JSON acima; validam id e tags (`^[A-Za-z0-9._+-]{1,120}$`).
+
+Tema: nos "•••" do jogo, "Trocar versão" (lista, a em uso marcada) e "Apagar versões antigas" (lista com caixas de marcar; a em uso desabilitada; confirmação mostrando o espaço que libera).
+
 ## 3. Compatibilidade
 - `versao_contrato` sobe só em mudança incompatível. O tema ignora campos que não conhece.
 - Ponte nova + Nexo velho: `disponivel:false, motivo:"nexo_antigo"`.

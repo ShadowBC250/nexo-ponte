@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0 - não lançado
+
+- Versões instaladas: funções `versoes`, `usar_versao` e `apagar_versoes` (trocar de versão e apagar versões antigas pelo modo jogo). Precisam do Nexo com o recurso `versoes`; sem ele, respondem `nexo_antigo`.
+- `disponivel()` informa `recursos`.
+
 ## 0.1.0 - 10/12/2026
 
 - Cada pedido de atualização tem um campo `tarefa` (uuid) e `inicio`; recusas do Nexo nos 2 primeiros segundos voltam já na resposta de `atualizar`.

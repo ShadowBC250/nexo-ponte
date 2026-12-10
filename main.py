@@ -34,6 +34,8 @@ ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,80}$")
 CACHE_MAPA_S = 60
 TIMEOUT_CURTO = 15
 TIMEOUT_CONTRATO = 10
+TIMEOUT_LONGO = 600
+TAG_RE = re.compile(r"^[A-Za-z0-9._+-]{1,120}$")
 CAMPOS_PUBLICOS = ("id", "etapa", "pct", "texto", "fim", "ok", "msg", "de", "para", "motivo", "tarefa", "inicio")
 
 
@@ -173,7 +175,11 @@ class Ponte:
         if obj["versao_contrato"] > VERSAO_CONTRATO:
             return {"disponivel": False, "motivo": "ponte_antiga",
                     "versao_contrato": obj["versao_contrato"], "nexo": obj.get("nexo")}
-        return {"disponivel": True, "versao_contrato": obj["versao_contrato"], "nexo": obj.get("nexo")}
+        recursos = obj.get("recursos")
+        if not isinstance(recursos, list):
+            recursos = ["atualizar"]
+        return {"disponivel": True, "versao_contrato": obj["versao_contrato"], "nexo": obj.get("nexo"),
+                "recursos": [str(r) for r in recursos]}
 
     def mapa(self) -> dict:
         t, valor = self._mapa_cache
@@ -186,6 +192,40 @@ class Ponte:
         valor = {str(k): str(v) for k, v in obj["mapa"].items()}
         self._mapa_cache = (_agora(), valor)
         return dict(valor)
+
+    # ---- versões instaladas (contrato 1, recurso "versoes") ----------------
+
+    def _cmd_versoes(self, args, timeout) -> dict:
+        d = self.disponivel()
+        if not d["disponivel"]:
+            return {"ok": False, "motivo": d["motivo"]}
+        if "versoes" not in d.get("recursos", []):
+            return {"ok": False, "motivo": "nexo_antigo"}
+        cod, saida = self._rodar(args, timeout)
+        obj = _ultimo_json(saida) if cod is not None else None
+        if not isinstance(obj, dict):
+            return {"ok": False, "motivo": "erro", "msg": "Resposta inválida do Nexo."}
+        return obj
+
+    def versoes(self, id_) -> dict:
+        if not isinstance(id_, str) or not ID_RE.fullmatch(id_):
+            return {"ok": False, "motivo": "id_invalido"}
+        return self._cmd_versoes(["versoes-instaladas", id_, "--json"], TIMEOUT_CURTO)
+
+    def usar_versao(self, id_, tag) -> dict:
+        if not isinstance(id_, str) or not ID_RE.fullmatch(id_):
+            return {"ok": False, "motivo": "id_invalido"}
+        if not isinstance(tag, str) or not TAG_RE.fullmatch(tag):
+            return {"ok": False, "motivo": "tag_invalida"}
+        return self._cmd_versoes(["usar-versao", id_, tag, "--json"], TIMEOUT_LONGO)
+
+    def apagar_versoes(self, id_, tags) -> dict:
+        if not isinstance(id_, str) or not ID_RE.fullmatch(id_):
+            return {"ok": False, "motivo": "id_invalido"}
+        if (not isinstance(tags, list) or not tags or len(tags) > 50
+                or not all(isinstance(t, str) and TAG_RE.fullmatch(t) for t in tags)):
+            return {"ok": False, "motivo": "tag_invalida"}
+        return self._cmd_versoes(["apagar-versoes", id_, *tags, "--json"], TIMEOUT_LONGO)
 
     def estado(self) -> dict:
         cod, saida = self._rodar(["estado", "--json"], TIMEOUT_CURTO)
@@ -482,6 +522,15 @@ class Plugin:
 
     async def atualizar(self, id):
         return await _fora(_get().atualizar, id)
+
+    async def versoes(self, id):
+        return await _fora(_get().versoes, id)
+
+    async def usar_versao(self, id, tag):
+        return await _fora(_get().usar_versao, id, tag)
+
+    async def apagar_versoes(self, id, tags):
+        return await _fora(_get().apagar_versoes, id, tags)
 
     async def progresso(self):
         return await _fora(_get().progresso)

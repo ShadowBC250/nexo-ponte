@@ -21,7 +21,17 @@ FALSO = textwrap.dedent('''
     if a[:1] == ["contrato"]:
         if cfg.get("antigo"):
             sys.exit(2)
-        out({"versao_contrato": 1, "nexo": "1.7.0"})
+        o = {"versao_contrato": 1, "nexo": "1.7.0"}
+        if not cfg.get("sem_versoes"): o["recursos"] = ["atualizar", "versoes"]
+        out(o)
+    elif a[:1] == ["versoes-instaladas"]:
+        out({"id": a[1], "atual": "v2", "versoes": [{"tag": "v2", "em_uso": True, "apagavel": False, "motivo": "em_uso"},
+             {"tag": "v1", "em_uso": False, "apagavel": True, "motivo": None}]})
+    elif a[:1] == ["usar-versao"]:
+        out({"ok": True, "de": "v2", "para": a[2]})
+    elif a[:1] == ["apagar-versoes"]:
+        out({"ok": True, "apagadas": [t for t in a[2:-1] if t != "v2"], "bytes": 10,
+             "recusadas": [{"tag": "v2", "motivo": "em_uso"}] if "v2" in a else []})
     elif a[:2] == ["steam", "mapa"]:
         with open(cfg["contador"], "a") as f: f.write("x")
         out({"versao_contrato": 1, "mapa": {"3123456789": "tlg-pc", "2987654321": "longshot"}})
@@ -170,6 +180,24 @@ class TestAtualizar(Base):
         # mesma falha, mas o evento muda a cada tarefa
         self.assertNotEqual(fim1["tarefa"], fim2["tarefa"])
         self.assertEqual(fim2["tarefa"], r2["tarefa"])
+
+    def test_versoes(self):
+        p = self.ponte()
+        self.assertEqual(p.disponivel()["recursos"], ["atualizar", "versoes"])
+        self.assertEqual(p.versoes("tlg-pc")["atual"], "v2")
+        self.assertEqual(p.usar_versao("tlg-pc", "v1"), {"ok": True, "de": "v2", "para": "v1"})
+        r = p.apagar_versoes("tlg-pc", ["v1", "v2"])
+        self.assertEqual(r["apagadas"], ["v1"]); self.assertEqual(r["recusadas"][0]["motivo"], "em_uso")
+        self.assertEqual(p.versoes("x;y")["motivo"], "id_invalido")
+        self.assertEqual(p.usar_versao("tlg-pc", "v1; rm")["motivo"], "tag_invalida")
+        self.assertEqual(p.apagar_versoes("tlg-pc", [])["motivo"], "tag_invalida")
+        self.assertEqual(p.apagar_versoes("tlg-pc", "v1")["motivo"], "tag_invalida")
+
+    def test_versoes_nexo_sem_recurso(self):
+        self.set_cfg(sem_versoes=True)
+        p = self.ponte()
+        self.assertEqual(p.disponivel()["recursos"], ["atualizar"])
+        self.assertEqual(p.versoes("tlg-pc"), {"ok": False, "motivo": "nexo_antigo"})
 
     def test_progresso_vazio_e_do_arquivo(self):
         p = self.ponte()
