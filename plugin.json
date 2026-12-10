@@ -1,0 +1,7 @@
+{
+  "name": "nexo-ponte",
+  "author": "nexo-ponte",
+  "flags": [],
+  "api_version": 1,
+  "publish": { "tags": ["library", "utilities"], "description": "Ponte opcional entre o Nexo e o Modo Jogo: avisa e aplica atualizacoes de jogos.", "image": "" }
+}

@@ -1,0 +1,11 @@
+# Changelog
+
+## 0.1.0 - 10/12/2026
+
+- Cada pedido de atualização tem um campo `tarefa` (uuid) e `inicio`; recusas do Nexo nos 2 primeiros segundos voltam já na resposta de `atualizar`.
+- O processo do Nexo é recolhido ao terminar (não fica "defunct").
+- Primeira versão: funções do contrato 1 (`disponivel`, `mapa`, `estado`, `verificar`, `atualizar`, `progresso`, `cancelar`).
+- Painel mínimo no menu do Decky: status do Nexo, "Procurar atualizações" e lista de jogos com botão Atualizar e barra de progresso.
+- A atualização roda em processo separado e continua se o Decky ou a interface da Steam reiniciarem.
+- Checagem automática: ao carregar e a cada 1 h, se o cache do Nexo (`checado_em`) tiver mais de 6 h (ou for 0), dispara `verificar` em segundo plano, sem duplicar.
+- Ao retomar uma atualização, confere se o pid ainda é um `nexo-cli atualizar` (em POSIX, via `/proc/<pid>/cmdline`); se não for, trata como processo morto.
