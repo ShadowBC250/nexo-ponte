@@ -217,7 +217,12 @@ class Ponte:
             return {"ok": False, "motivo": "id_invalido"}
         if not isinstance(tag, str) or not TAG_RE.fullmatch(tag):
             return {"ok": False, "motivo": "tag_invalida"}
-        return self._cmd_versoes(["usar-versao", id_, tag, "--json"], TIMEOUT_LONGO)
+        r = self._cmd_versoes(["usar-versao", id_, tag, "--json"], TIMEOUT_LONGO)
+        if r.get("ok"):
+            # Voltou para uma versão antiga: procura de novo para o selo "Update" reaparecer.
+            self._mapa_cache = (0, None)
+            self.verificar()
+        return r
 
     def apagar_versoes(self, id_, tags) -> dict:
         if not isinstance(id_, str) or not ID_RE.fullmatch(id_):
