@@ -1,6 +1,6 @@
 {
   "name": "nexo-ponte",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Ponte opcional entre o Nexo e o Decky Loader",
   "type": "module",
   "scripts": { "build": "rollup -c" },
