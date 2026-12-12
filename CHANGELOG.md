@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 - não lançado
+## 0.2.0 - 12/12/2026
 
 - Versões instaladas: funções `versoes`, `usar_versao` e `apagar_versoes` (trocar de versão e apagar versões antigas pelo modo jogo). Precisam do Nexo com o recurso `versoes`; sem ele, respondem `nexo_antigo`.
 - `disponivel()` informa `recursos`.

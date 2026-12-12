@@ -21,7 +21,7 @@ O Nexo pode ter um timer próprio (opcional); a ponte também checa ao abrir o G
 
 - Decky Loader instalado.
 - Linux (a ponte não existe para Windows).
-- Nexo **1.7.0 ou mais novo** (a primeira versão com os comandos da ponte), com o `nexo-cli` em `~/.local/bin/nexo-cli` (ou no PATH).
+- Nexo **1.7.0 ou mais novo** (a primeira versão com os comandos da ponte; "Trocar versão" e "Apagar versões antigas" pedem o **1.7.1**), com o `nexo-cli` em `~/.local/bin/nexo-cli` (ou no PATH).
 - O comando `nexo-cli contrato` precisa responder com `versao_contrato` igual a 1. Se não responder, o Nexo é antigo demais: atualize o Nexo.
 
 ## Instalar

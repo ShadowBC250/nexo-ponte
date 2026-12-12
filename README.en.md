@@ -13,7 +13,7 @@ Decky Loader plugin that connects **Nexo** to Steam Game Mode. It only forwards 
 
 Requirements: Decky Loader, and Nexo whose `nexo-cli contrato` reports `versao_contrato` 1 (`~/.local/bin/nexo-cli` or in PATH).
 
-Requires Linux and Nexo 1.7.0 or newer.
+Requires Linux and Nexo 1.7.0 or newer ("Switch version" and "Delete old versions" need 1.7.1).
 
 Install: Decky settings > Developer > install plugin from URL: `https://github.com/ShadowBC250/nexo-ponte/releases/latest/download/nexo-ponte.zip` (or from the ZIP), or copy the folder to `~/homebrew/plugins/` with sudo and restart `plugin_loader`. Uninstall from the Decky plugin list, or delete that folder.
 
