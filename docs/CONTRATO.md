@@ -81,6 +81,33 @@ Ponte (`callable`): `versoes(id)`, `usar_versao(id, tag)`, `apagar_versoes(id, t
 
 Tema: nos "•••" do jogo, "Trocar versão" (lista, a em uso marcada) e "Apagar versões antigas" (lista com caixas de marcar; a em uso desabilitada; confirmação mostrando o espaço que libera).
 
+## 2c. Jogos de emulador: um atalho, vários emuladores (acréscimo compatível ao contrato 1)
+Recurso novo em `recursos`: `"emuladores"`. Sem ele, o tema esconde tudo desta seção. Começa pelo PS5; o formato serve para outros consoles.
+
+Ideia: **um atalho por jogo**. O atalho abre o jogo pelo Nexo, e o Nexo usa o emulador escolhido para aquele jogo. Emulador é um item normal do Nexo: atualizar, trocar versão e apagar versões usam os comandos que já existem, com o id do emulador.
+
+Nexo:
+- `nexo-cli emulados --json` (sem rede) →
+  `{"versao_contrato":1,
+    "jogos":{"ps5-gta-vi":{"nome":"GTA VI","sistema":"ps5","emulador":"kytyps5-native","existe":true}},
+    "emuladores":{"ps5":[{"id":"emu-kytyps5","nome":"KytyPS5-Native","atual":"<tag>","nova":null|"<tag>"}]},
+    "mapa":{"<appid str>":"ps5-gta-vi"}}`
+  `emuladores` traz só os instalados. `existe:false` = o arquivo do jogo sumiu.
+  `jogos[].emulador` é sempre um `id` que está em `emuladores[sistema]`, ou `null`: se o emulador escolhido foi desinstalado, vem `"emulador":null,"emulador_ausente":"<id>"` (o campo `emulador_ausente` só aparece nesse caso) e o jogo não abre até o usuário escolher outro. Um sistema com jogo cadastrado e nenhum emulador instalado traz a lista vazia.
+- `nexo-cli usar-emulador <jogo> <emulador> --json` → `{"ok":true,"de","para"}` ou `{"ok":false,"motivo","msg"}`. Motivos: `ocupado`, `jogo_aberto`, `nao_instalado`, `desconhecido`. Só troca a escolha; nada é baixado nem apagado.
+- `nexo-cli steam mapa --json` também traz os atalhos dos **próprios emuladores** (appid → id do emulador). Assim o selo, Atualizar, Trocar versão e Apagar versões valem neles sem código novo.
+- `estado --json` traz os emuladores instalados como qualquer item (nome, `atual`, `nova`), com ou sem atalho na Steam.
+- `nexo-cli jogar-emulado <jogo>` é o que o atalho chama (alvo `nexo-cli`, opções `jogar-emulado <jogo>`); é assim que o `mapa` daqui o reconhece. O cadastro é pela linha de comando: `nexo-cli emulados adicionar|opcao|remover` (ver `nexo-ponte.md` no Nexo).
+- Com um jogo aberto por um emulador, `atualizar`, `usar-versao` e `apagar-versoes` desse emulador recusam com `jogo_aberto`.
+- Os jogos de emulador ficam fora do `mapa` antigo (só em `emulados.mapa`), para um tema antigo não oferecer ações que não servem.
+
+Ponte (`callable`): `emulados()` e `usar_emulador(jogo, emulador)` — repassam o JSON acima; validam os dois ids (`^[a-z0-9][a-z0-9._-]{0,80}$`; senão `id_invalido`). `emulados()` não tem cache: depois de `usar_emulador()` a chamada seguinte já traz a escolha nova. Com um Nexo sem o recurso, as duas devolvem `{"ok":false,"motivo":"nexo_antigo"}`.
+
+Tema:
+- "•••" do jogo: "Trocar emulador" → lista dos emuladores do sistema com a versão de cada um, o em uso marcado e a etiqueta "Update" em quem tem `nova`.
+- "•••" do emulador: Atualizar, Trocar versão, Apagar versões antigas (os mesmos de hoje).
+- Home: aviso discreto num canto, "N atualizações", juntando jogos e emuladores do `estado()`; leva a uma tela com a lista, onde dá para atualizar cada um. Some quando não há updates.
+
 ## 3. Compatibilidade
 - `versao_contrato` sobe só em mudança incompatível. O tema ignora campos que não conhece.
 - Ponte nova + Nexo velho: `disponivel:false, motivo:"nexo_antigo"`.

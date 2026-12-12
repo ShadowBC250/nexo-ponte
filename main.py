@@ -195,11 +195,11 @@ class Ponte:
 
     # ---- versões instaladas (contrato 1, recurso "versoes") ----------------
 
-    def _cmd_versoes(self, args, timeout) -> dict:
+    def _cmd_versoes(self, args, timeout, recurso="versoes") -> dict:
         d = self.disponivel()
         if not d["disponivel"]:
             return {"ok": False, "motivo": d["motivo"]}
-        if "versoes" not in d.get("recursos", []):
+        if recurso not in d.get("recursos", []):
             return {"ok": False, "motivo": "nexo_antigo"}
         cod, saida = self._rodar(args, timeout)
         obj = _ultimo_json(saida) if cod is not None else None
@@ -231,6 +231,17 @@ class Ponte:
                 or not all(isinstance(t, str) and TAG_RE.fullmatch(t) for t in tags)):
             return {"ok": False, "motivo": "tag_invalida"}
         return self._cmd_versoes(["apagar-versoes", id_, *tags, "--json"], TIMEOUT_LONGO)
+
+    # ---- jogos de emulador (contrato 1, recurso "emuladores") --------------
+
+    def emulados(self) -> dict:
+        # Sem cache de propósito: logo depois de usar_emulador() o tema precisa ver a escolha nova.
+        return self._cmd_versoes(["emulados", "--json"], TIMEOUT_CURTO, "emuladores")
+
+    def usar_emulador(self, jogo, emulador) -> dict:
+        if not all(isinstance(i, str) and ID_RE.fullmatch(i) for i in (jogo, emulador)):
+            return {"ok": False, "motivo": "id_invalido"}
+        return self._cmd_versoes(["usar-emulador", jogo, emulador, "--json"], TIMEOUT_CURTO, "emuladores")
 
     def estado(self) -> dict:
         cod, saida = self._rodar(["estado", "--json"], TIMEOUT_CURTO)
@@ -536,6 +547,12 @@ class Plugin:
 
     async def apagar_versoes(self, id, tags):
         return await _fora(_get().apagar_versoes, id, tags)
+
+    async def emulados(self):
+        return await _fora(_get().emulados)
+
+    async def usar_emulador(self, jogo, emulador):
+        return await _fora(_get().usar_emulador, jogo, emulador)
 
     async def progresso(self):
         return await _fora(_get().progresso)

@@ -15,13 +15,15 @@ Plugin do Decky Loader que liga o **Nexo** ao Modo Jogo da Steam. Ele não desen
 
 Sem o Nexo, o plugin só mostra "Nexo não encontrado" e não faz mais nada.
 
+**Jogos de emulador (PS5, por enquanto):** com o tema e um Nexo que tenha o recurso `emuladores`, cada jogo fica com um atalho só na Steam e você escolhe no Modo Jogo qual emulador o abre. O emulador é atualizado como qualquer jogo do Nexo.
+
 O Nexo pode ter um timer próprio (opcional); a ponte também checa ao abrir o Game Mode se o cache estiver velho (mais de 6 horas), e depois a cada hora.
 
 ## Requisitos
 
 - Decky Loader instalado.
 - Linux (a ponte não existe para Windows).
-- Nexo **1.7.0 ou mais novo** (a primeira versão com os comandos da ponte; "Trocar versão" e "Apagar versões antigas" pedem o **1.7.1**), com o `nexo-cli` em `~/.local/bin/nexo-cli` (ou no PATH).
+- Nexo **1.7.0 ou mais novo** (a primeira versão com os comandos da ponte; "Trocar versão" e "Apagar versões antigas" pedem o **1.7.1**; "Trocar emulador" pede o **1.7.2**), com o `nexo-cli` em `~/.local/bin/nexo-cli` (ou no PATH).
 - O comando `nexo-cli contrato` precisa responder com `versao_contrato` igual a 1. Se não responder, o Nexo é antigo demais: atualize o Nexo.
 
 ## Instalar

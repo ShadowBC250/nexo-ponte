@@ -22,7 +22,7 @@ FALSO = textwrap.dedent('''
         if cfg.get("antigo"):
             sys.exit(2)
         o = {"versao_contrato": 1, "nexo": "1.7.0"}
-        if not cfg.get("sem_versoes"): o["recursos"] = ["atualizar", "versoes"]
+        if not cfg.get("sem_versoes"): o["recursos"] = ["atualizar", "versoes"] + ([] if cfg.get("sem_emuladores") else ["emuladores"])
         out(o)
     elif a[:1] == ["versoes-instaladas"]:
         out({"id": a[1], "atual": "v2", "versoes": [{"tag": "v2", "em_uso": True, "apagavel": False, "motivo": "em_uso"},
@@ -32,6 +32,18 @@ FALSO = textwrap.dedent('''
     elif a[:1] == ["apagar-versoes"]:
         out({"ok": True, "apagadas": [t for t in a[2:-1] if t != "v2"], "bytes": 10,
              "recusadas": [{"tag": "v2", "motivo": "em_uso"}] if "v2" in a else []})
+    elif a == ["emulados", "--json"]:
+        try: escolha = open(cfg["escolha"]).read()
+        except OSError: escolha = "emu-kytyps5"
+        out({"versao_contrato": 1, "jogos": {"ps5-gta-vi": {"nome": "GTA VI", "sistema": "ps5", "emulador": escolha, "existe": True}},
+             "emuladores": {"ps5": [{"id": i, "nome": i, "atual": "v1", "nova": None} for i in ("emu-kytyps5", "kytyps5-native---bc-250-helixsr-")]},
+             "mapa": {"2310262928": "ps5-gta-vi"}})
+    elif a[:1] == ["usar-emulador"]:
+        if cfg.get("recusa"):
+            out({"ok": False, "motivo": cfg["recusa"], "msg": "Recusado"})
+            sys.exit(3 if cfg["recusa"] == "ocupado" else 1)
+        open(cfg["escolha"], "w").write(a[2])
+        out({"ok": True, "de": "emu-kytyps5", "para": a[2]})
     elif a[:2] == ["steam", "mapa"]:
         with open(cfg["contador"], "a") as f: f.write("x")
         out({"versao_contrato": 1, "mapa": {"3123456789": "tlg-pc", "2987654321": "longshot"}})
@@ -82,7 +94,8 @@ class Base(unittest.TestCase):
         self.addCleanup(os.environ.pop, "FAKE_CFG", None)
 
     def set_cfg(self, **kw):
-        cfg = {"contador": self.contador, "contador_at": self.contador_at}
+        cfg = {"contador": self.contador, "contador_at": self.contador_at,
+               "escolha": os.path.join(self.tmp.name, "escolha.txt")}
         cfg.update(kw)
         with open(self.cfg, "w") as f:
             json.dump(cfg, f)
@@ -183,7 +196,7 @@ class TestAtualizar(Base):
 
     def test_versoes(self):
         p = self.ponte()
-        self.assertEqual(p.disponivel()["recursos"], ["atualizar", "versoes"])
+        self.assertEqual(p.disponivel()["recursos"], ["atualizar", "versoes", "emuladores"])
         self.assertEqual(p.versoes("tlg-pc")["atual"], "v2")
         self.assertEqual(p.usar_versao("tlg-pc", "v1"), {"ok": True, "de": "v2", "para": "v1"})
         r = p.apagar_versoes("tlg-pc", ["v1", "v2"])
@@ -198,6 +211,33 @@ class TestAtualizar(Base):
         p = self.ponte()
         self.assertEqual(p.disponivel()["recursos"], ["atualizar"])
         self.assertEqual(p.versoes("tlg-pc"), {"ok": False, "motivo": "nexo_antigo"})
+
+    def test_emulados_traz_a_escolha_nova_na_hora(self):
+        p = self.ponte()
+        antes = p.emulados()
+        self.assertEqual(antes["jogos"]["ps5-gta-vi"]["emulador"], "emu-kytyps5")
+        self.assertEqual(antes["mapa"], {"2310262928": "ps5-gta-vi"})
+        novo = "kytyps5-native---bc-250-helixsr-"
+        self.assertEqual(p.usar_emulador("ps5-gta-vi", novo), {"ok": True, "de": "emu-kytyps5", "para": novo})
+        depois = p.emulados()
+        self.assertEqual(depois["jogos"]["ps5-gta-vi"]["emulador"], novo)
+        self.assertIn(novo, [e["id"] for e in depois["emuladores"]["ps5"]])
+
+    def test_usar_emulador_valida_e_repassa_recusa(self):
+        p = self.ponte()
+        for ruim in ["", "A", "-x", "a b", "x;y", "../x", "a" * 82, None, 5, ["a"], "x\n"]:
+            self.assertEqual(p.usar_emulador(ruim, "emu-kytyps5"), {"ok": False, "motivo": "id_invalido"}, repr(ruim))
+            self.assertEqual(p.usar_emulador("ps5-gta-vi", ruim), {"ok": False, "motivo": "id_invalido"}, repr(ruim))
+        for motivo in ("ocupado", "jogo_aberto", "nao_instalado", "desconhecido"):
+            self.set_cfg(recusa=motivo)
+            self.assertEqual(p.usar_emulador("ps5-gta-vi", "emu-kytyps5"), {"ok": False, "motivo": motivo, "msg": "Recusado"})
+
+    def test_emulados_nexo_sem_recurso(self):
+        self.set_cfg(sem_emuladores=True)
+        p = self.ponte()
+        self.assertEqual(p.emulados(), {"ok": False, "motivo": "nexo_antigo"})
+        self.assertEqual(p.usar_emulador("ps5-gta-vi", "emu-kytyps5"), {"ok": False, "motivo": "nexo_antigo"})
+        self.assertEqual(p.versoes("tlg-pc")["atual"], "v2")  # o recurso de antes segue valendo
 
     def test_progresso_vazio_e_do_arquivo(self):
         p = self.ponte()
