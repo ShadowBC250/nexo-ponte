@@ -75,7 +75,7 @@ Nexo:
 - **Saves seguem a versão em uso** (decisão do usuário, 10/12): ao atualizar e ao trocar de versão, o Nexo MOVE os saves/configurações (o que a receita manda levar) da versão que sai para a que entra. Não ficam cópias nas versões antigas, então apagar uma versão antiga nunca apaga save e não há aviso de save.
 - `nexo-cli usar-versao <id> <tag> --json` → `{"ok":true,"de","para"}` ou `{"ok":false,"motivo","msg"}`. Instantâneo: só troca qual versão o atalho abre; nada é apagado. Fica fixado nessa versão (sem selo de update) até o usuário pedir Atualizar.
 - `nexo-cli apagar-versoes <id> <tag>... --json` → `{"ok","apagadas":[tags],"bytes","recusadas":[{"tag","motivo"}]}`. Nunca apaga a versão em uso.
-- As três usam a trava única (`motivo:"ocupado"`, exit 3) e recusam com o jogo aberto.
+- `usar-versao` e `apagar-versoes` usam a trava única (`motivo:"ocupado"`, exit 3) e recusam com o jogo aberto. `versoes-instaladas` só lê e responde sempre (Nexo 1.7.1: também recusava com `ocupado`/`jogo_aberto`; o tema deve mostrar o `msg` recebido).
 
 Ponte (`callable`): `versoes(id)`, `usar_versao(id, tag)`, `apagar_versoes(id, tags[])` — repassam o JSON acima; validam id e tags (`^[A-Za-z0-9._+-]{1,120}$`).
 

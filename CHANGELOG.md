@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 - não lançada
+## 0.3.0 - 15/12/2026
 
 - Jogos de emulador (um atalho por jogo, o emulador escolhido por jogo): funções `emulados` e `usar_emulador`. Precisam do Nexo com o recurso `emuladores`; sem ele, respondem `nexo_antigo`. `emulados` não usa cache: a escolha nova aparece na chamada seguinte.
 
